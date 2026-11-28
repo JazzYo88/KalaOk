@@ -57,9 +57,10 @@ function addDriveLinks(userId, playlistName, text) {
         var acc = file.getSharingAccess();
         if (acc !== DriveApp.Access.ANYONE && acc !== DriveApp.Access.ANYONE_WITH_LINK) notPublic++;
       } catch (e) {}
-      rows.push([userId, target, id, cleanSongName_(file.getName()), '']);
+      rows.push([userId, target, id, cleanSongName_(file.getName()), '', songUrl_(id)]);
     });
-    if (rows.length) sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, 5).setValues(rows);
+    ensureUrlHeader_(sheet);
+    if (rows.length) sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, 6).setValues(rows);
 
     return { playlists: getUserData(userId), playlistName: target, added: rows.length, skipped: skipped, notPublic: notPublic, errors: errors };
   });
@@ -119,3 +120,5 @@ function getDriveAudioChunk(fileId, part) {
   if (code !== 206 && !(code === 200 && parts === 1)) throw new Error('雲端硬碟回應 ' + code);
   return { mime: meta.mime, size: meta.size, parts: parts, part: part, data: Utilities.base64Encode(res.getContent()) };
 }
+
+// songUrl_ / withUrl_ / ensureUrlHeader_ / fillSongUrls 定義在 GAS 的 程式碼.gs（歌單表 F 欄「網址」）
