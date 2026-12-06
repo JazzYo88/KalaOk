@@ -530,11 +530,21 @@
     google.script.run.withSuccessHandler(updatePlaylistsData).deletePlaylist(currentUser.id, name);
   }
 
+  // 🗑️ 移除歌曲：先在畫面上拿掉（不用等伺服器），失敗會跳提示並重新載入
   function removeFromPlaylist(videoId) {
-    if(confirm("確定要從清單移除這首歌嗎？")) {
-      document.getElementById('playlist-list').innerHTML = "更新中...";
-      google.script.run.withSuccessHandler(updatePlaylistsData).removeVideoFromPlaylist(currentUser.id, activePlaylistName, videoId);
-    }
+    if (!confirm("確定要從清單移除這首歌嗎？")) return;
+    const name = activePlaylistName, list = allPlaylists[name] || [];
+    allPlaylists[name] = list.filter(v => v.id !== videoId);
+    window.jkWriteSeq = (window.jkWriteSeq || 0) + 1;
+    renderPlaylistList();
+    toast('🗑️ 已移除');
+    google.script.run
+      .withSuccessHandler(data => { if (data && data[name] && data[name].some(v => v.id === videoId)) toast('⚠️ 沒有刪掉，請再試一次'); updatePlaylistsData(data); })
+      .withFailureHandler(err => {
+        alert('⚠️ 移除失敗：' + ((err && err.message) || err) + '\n請確認網路後再試一次');
+        google.script.run.withSuccessHandler(updatePlaylistsData).getUserData(currentUser.id);
+      })
+      .removeVideoFromPlaylist(currentUser.id, name, videoId);
   }
 
   // --- 對話框邏輯整合 ---

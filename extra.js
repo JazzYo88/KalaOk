@@ -167,7 +167,8 @@
     if (document.visibilityState !== 'visible' || typeof currentUser === 'undefined' || !currentUser) return;
     if (Date.now() - lastSync < 30000) return;   // 30 秒內不重複抓
     lastSync = Date.now();
-    google.script.run.withSuccessHandler(updatePlaylistsData).getUserData(currentUser.id);
+    var seq = window.jkWriteSeq || 0;   // 抓的途中如果有刪歌/加歌，這份舊資料就不要蓋上去
+    google.script.run.withSuccessHandler(function (data) { if ((window.jkWriteSeq || 0) === seq) updatePlaylistsData(data); }).getUserData(currentUser.id);
   });
 
   // ---------- 📱 PWA：可加到主畫面 ----------
