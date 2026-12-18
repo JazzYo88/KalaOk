@@ -42,6 +42,13 @@
   button:active { transform: scale(0.95); }
   button.btn-cancel { background: #555; color: white; box-shadow: none; }
   button.btn-add { background: linear-gradient(to right, #4CAF50, #2E7D32); color: white; box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4); }
+  /* 👤 上方使用者列：固定大小、不換行，不跟著 A+ 放大 */
+  .header-bar { font-size: 16px !important; gap: 8px; flex-wrap: nowrap; padding: 8px 12px; }
+  .header-bar > span { min-width: 0; flex: 1 1 auto; white-space: nowrap; }
+  #current-user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 6em; }
+  .header-bar > div { display: flex; flex: 0 0 auto; flex-wrap: nowrap; align-items: center; }
+  .header-bar button { white-space: nowrap; font-size: 15px; padding: 7px 13px; margin: 2px 3px; }
+  .header-bar > span button { font-size: 12px !important; padding: 4px 8px !important; margin-left: 8px !important; }
 
   .tabs-container { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.2); }
   .tab-btn { background: rgba(255,255,255,0.1); color: #FFF; border-radius: 10px; box-shadow: none; white-space: nowrap; }
