@@ -1,0 +1,17 @@
+[
+ {
+  "file": "js",
+  "old": "      const item = document.createElement('div'); item.className = 'list-item';\n",
+  "new": "      const item = document.createElement('div');\n      item.className = 'list-item' + (currentPlayIndex === -1 && currentVideoId === video.id ? ' now-playing' : '');\n      item.dataset.id = video.id;\n"
+ },
+ {
+  "file": "js",
+  "old": "    document.querySelectorAll('#playlist-sortable .list-item').forEach(el =>\n      el.classList.toggle('now-playing', playingListName === activePlaylistName && el.dataset.id === videoId));\n  }",
+  "new": "    document.querySelectorAll('#playlist-sortable .list-item').forEach(el =>\n      el.classList.toggle('now-playing', playingListName === activePlaylistName && el.dataset.id === videoId));\n    // 搜尋結果裡正在試播的那首框起來\n    document.querySelectorAll('#search-list .list-item').forEach(el =>\n      el.classList.toggle('now-playing', index === -1 && el.dataset.id === videoId));\n  }"
+ },
+ {
+  "file": "css",
+  "old": "  .list-item.now-playing {",
+  "new": "  #search-list .list-item.now-playing { box-shadow: 0 0 0 2px #FFDF00; background: rgba(255,223,0,0.15); border-left: none; }\n  #search-list .list-item.now-playing .list-item-info::before { content: '▶ 試播中'; display: block; font-size: 12px; font-weight: bold; color: #FFDF00; margin-bottom: 2px; }\n  .list-item.now-playing {"
+ }
+]

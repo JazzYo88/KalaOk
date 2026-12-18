@@ -151,6 +151,8 @@
   .drag-handle { flex: 0 0 34px; height: 55px; display: flex; align-items: center; justify-content: center; font-size: 1.4em; color: rgba(255,255,255,0.5); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
   .list-item.sort-ghost { opacity: 0.35; background: rgba(255,223,0,0.25); }
   .list-item.sort-chosen { box-shadow: 0 0 0 2px #FFDF00; }
+  #search-list .list-item.now-playing { box-shadow: 0 0 0 2px #FFDF00; background: rgba(255,223,0,0.15); border-left: none; }
+  #search-list .list-item.now-playing .list-item-info::before { content: '▶ 試播中'; display: block; font-size: 12px; font-weight: bold; color: #FFDF00; margin-bottom: 2px; }
   .list-item.now-playing { background: rgba(255,223,0,0.12); border-left: 4px solid #FFDF00; }
   /* 🎵 歌曲列：縮圖、☰ 固定寬度，歌名多留空間；垃圾桶縮小但跟著 A+ 縮放 */
   .list-item { gap: 8px; padding: 8px; }
@@ -385,6 +387,9 @@
     else { stopDriveAudio(); if(ytPlayer && ytPlayer.loadVideoById) ytPlayer.loadVideoById(videoId); }
     document.querySelectorAll('#playlist-sortable .list-item').forEach(el =>
       el.classList.toggle('now-playing', playingListName === activePlaylistName && el.dataset.id === videoId));
+    // 搜尋結果裡正在試播的那首框起來
+    document.querySelectorAll('#search-list .list-item').forEach(el =>
+      el.classList.toggle('now-playing', index === -1 && el.dataset.id === videoId));
   }
 
   function toggleLoopMode() {
@@ -420,7 +425,9 @@
 
     results.forEach(video => {
       const safeTitle = encodeURIComponent(video.title);
-      const item = document.createElement('div'); item.className = 'list-item';
+      const item = document.createElement('div');
+      item.className = 'list-item' + (currentPlayIndex === -1 && currentVideoId === video.id ? ' now-playing' : '');
+      item.dataset.id = video.id;
 
       let buttonHtml = "";
       // 比對：如果這首歌的 ID 已經在歌單裡了
