@@ -393,7 +393,7 @@
     promptMode = 'driveImport';
     const toNew = !activePlaylistName || hasYouTubeSongs(activePlaylistName);
     document.getElementById('custom-prompt-title').innerText = toNew
-      ? '貼上雲端硬碟「資料夾」或「歌曲」的分享連結\n（會建立新的雲端歌單）'
+      ? '貼上雲端硬碟「資料夾」或「歌曲」的分享連結\n（YouTube 歌單不能放雲端歌，會另外建立一個雲端歌單，用資料夾名稱命名）'
       : `貼上雲端硬碟「資料夾」或「歌曲」的分享連結\n加入 [${activePlaylistName}]`;
     const input = document.getElementById('custom-prompt-input');
     input.value = '';

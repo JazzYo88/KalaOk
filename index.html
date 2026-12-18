@@ -42,6 +42,16 @@
   button:active { transform: scale(0.95); }
   button.btn-cancel { background: #555; color: white; box-shadow: none; }
   button.btn-add { background: linear-gradient(to right, #4CAF50, #2E7D32); color: white; box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4); }
+  /* 🎵 歌單工具列與播放模式：固定大小、整齊排列 */
+  #pl-actions { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; margin: 4px 0 8px; font-size: 14px; }
+  #pl-actions:empty { display: none; }
+  #pl-actions button { font-size: 14px; padding: 8px 4px; margin: 0; border-radius: 10px; color: #fff; box-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pl-actions .pl-cloud { background: #0F9D58; }
+  #pl-actions .pl-rename { background: #2196F3; }
+  #pl-actions .pl-del { background: #555; }
+  #list-play-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 8px; font-size: 15px; }
+  #list-play-ctrl button { font-size: 15px; padding: 10px 4px; margin: 0; border-radius: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-hint { color: #888; font-size: 12px; margin: 2px 0 6px; }
   /* 👤 上方使用者列：固定大小、不換行，不跟著 A+ 放大 */
   .header-bar { font-size: 16px !important; gap: 8px; flex-wrap: nowrap; padding: 8px 12px; }
   .header-bar > span { min-width: 0; flex: 1 1 auto; white-space: nowrap; }
@@ -253,8 +263,10 @@
           </div>
           <div style="color:#888; font-size:0.65em; margin:4px 0;">長按歌單分頁可以左右拖曳調整順序</div>
           <div id="playlist-tabs" class="tabs-container"></div>
+          <!-- 歌單工具列：雲端／改名／刪除 -->
+          <div id="pl-actions"></div>
           <!-- 循環模式＋動態字幕（放在歌曲清單上方） -->
-          <div id="list-play-ctrl" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:10px 0 6px;">
+          <div id="list-play-ctrl">
             <button id="loop-mode-btn" style="background: #4CAF50; color: white;" onclick="toggleLoopMode()">🔁 列表輪播</button>
             <button id="lyrics-btn" style="background: #555; color: white;" onclick="toggleLyrics()">🎤 動態字幕：關</button>
           </div>
@@ -463,19 +475,21 @@
 
   function renderPlaylistList() {
     const listDiv = document.getElementById('playlist-list'); listDiv.innerHTML = '';
-    if (!activePlaylistName) { listDiv.innerHTML = "請先建立歌單！"; return; }
+    if (!activePlaylistName) { listDiv.innerHTML = "請先建立歌單！"; const a = document.getElementById('pl-actions'); if (a) a.innerHTML = ''; return; }
 
     const currentList = allPlaylists[activePlaylistName];
-    const headerHtml = `
-      <div style="text-align:right; margin-bottom: 10px;">
-        <button class="btn-cancel" style="background:#0F9D58; font-size: 0.8em; padding: 5px 10px; margin-right:5px;" onclick="openDriveImportPrompt()">☁️ 加入雲端音樂</button>
-        <button class="btn-cancel" style="background:#2196F3; font-size: 0.8em; padding: 5px 10px; margin-right:5px;" onclick="openRenamePrompt()">✏️ 重新命名</button>
-        <button class="btn-cancel" style="font-size: 0.8em; padding: 5px 10px;" onclick="deleteCurrentPlaylist()">🗑️ 刪除 [${activePlaylistName}]</button>
-      </div>`;
+    // 歌單工具列（固定大小，不跟著 A+ 放大）：YouTube 歌單按雲端 = 另外建立雲端歌單
+    const cloudLabel = hasYouTubeSongs(activePlaylistName) ? '☁️ 新增雲端歌單' : '☁️ 加入雲端歌曲';
+    const actDiv = document.getElementById('pl-actions');
+    if (actDiv) actDiv.innerHTML = `
+      <button class="pl-cloud" onclick="openDriveImportPrompt()">${cloudLabel}</button>
+      <button class="pl-rename" onclick="openRenamePrompt()">✏️ 改名</button>
+      <button class="pl-del" onclick="deleteCurrentPlaylist()">🗑️ 刪除歌單</button>`;
+    const headerHtml = '';
 
     if (currentList.length === 0) { listDiv.innerHTML = headerHtml + "此歌單是空的，快去搜尋歌曲吧！"; return; }
 
-    listDiv.innerHTML = headerHtml + `<div style="color:#888; font-size:0.65em; margin-bottom:6px;">按住左邊 ☰ 上下拖曳可以調整順序</div><div id="playlist-sortable"></div>`;
+    listDiv.innerHTML = headerHtml + `<div class="pl-hint">按住左邊 ☰ 上下拖曳可以調整順序</div><div id="playlist-sortable"></div>`;
     const sortDiv = document.getElementById('playlist-sortable');
     currentList.forEach((video, index) => {
       const item = document.createElement('div');
@@ -592,20 +606,32 @@
 
   function closeCustomPrompt() { document.getElementById('custom-prompt-overlay').style.display = 'none'; }
 
+  // 歌單名稱比對：忽略前面的 ☁️ 和空白、大小寫
+  function plBase(n) { return String(n || '').replace(/^[\s\u2601\uFE0F]+/, '').trim().toLowerCase(); }
+  function plNameTaken(n, except) { return Object.keys(allPlaylists || {}).some(k => k !== except && plBase(k) === plBase(n)); }
+  function plReload() { google.script.run.withSuccessHandler(updatePlaylistsData).getUserData(currentUser.id); }
+
   function submitCustomPrompt() {
     const name = document.getElementById('custom-prompt-input').value;
     if (name && name.trim() !== "") {
       closeCustomPrompt(); const newName = name.trim();
 
       if (promptMode === "createPlaylist") {
+        if (plNameTaken(newName)) { alert(`已經有叫「${newName}」的歌單了，請換一個名字`); return; }
         document.getElementById('playlist-list').innerHTML = "建立中...";
         activePlaylistName = newName;
-        google.script.run.withSuccessHandler(updatePlaylistsData).createPlaylist(currentUser.id, activePlaylistName);
+        google.script.run.withSuccessHandler(updatePlaylistsData)
+          .withFailureHandler(err => { alert('⚠️ ' + ((err && err.message) || err)); plReload(); })
+          .createPlaylist(currentUser.id, activePlaylistName);
 
       } else if (promptMode === "renamePlaylist") {
+        if (newName === oldPlaylistName) return;
+        if (plNameTaken(newName, oldPlaylistName)) { alert(`已經有叫「${newName}」的歌單了，同名會分不清楚，請換一個名字`); return; }
         document.getElementById('playlist-list').innerHTML = "重新命名中...";
         activePlaylistName = newName;
-        google.script.run.withSuccessHandler(updatePlaylistsData).renamePlaylist(currentUser.id, oldPlaylistName, newName);
+        google.script.run.withSuccessHandler(updatePlaylistsData)
+          .withFailureHandler(err => { alert('⚠️ ' + ((err && err.message) || err)); activePlaylistName = oldPlaylistName; plReload(); })
+          .renamePlaylist(currentUser.id, oldPlaylistName, newName);
 
       } else if (promptMode === "createUser") {
         document.getElementById('user-list').innerHTML = "<h2>新增中...</h2>";
