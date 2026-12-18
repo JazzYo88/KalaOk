@@ -43,7 +43,13 @@ function addDriveLinks(userId, playlistName, text) {
     var target = String(playlistName || '').trim();
     // 雲端音樂獨立成歌單：目標歌單裡已經有 YouTube 歌，就改建新的雲端歌單
     if (target && data.some(function (r, i) { return i > 0 && r[0] == userId && r[1] == target && r[2] && String(r[2]).indexOf('gd:') !== 0; })) target = '';
-    if (!target) target = '☁️ ' + (folderName || '雲端音樂');
+    if (!target) {
+      // 新的雲端歌單：用資料夾名稱；跟別的歌單同名（例如 YouTube 的同名歌單）就加「（雲端）」區分
+      var base = folderName || '雲端音樂', n = 1;
+      target = '☁️ ' + base;
+      var isCloudList = function (name) { return data.some(function (r, i) { return i > 0 && r[0] == userId && r[1] == name; }) && !data.some(function (r, i) { return i > 0 && r[0] == userId && r[1] == name && r[2] && String(r[2]).indexOf('gd:') !== 0; }); };
+      while (!isCloudList(target) && plTaken_(data, userId, target, null)) { n++; target = '☁️ ' + base + '（雲端' + (n > 2 ? n - 1 : '') + '）'; }
+    }
 
     var existing = {};
     for (var i = 1; i < data.length; i++) if (data[i][0] == userId && data[i][1] == target && data[i][2]) existing[data[i][2]] = true;
@@ -122,3 +128,5 @@ function getDriveAudioChunk(fileId, part) {
 }
 
 // songUrl_ / withUrl_ / ensureUrlHeader_ / fillSongUrls 定義在 GAS 的 程式碼.gs（歌單表 F 欄「網址」）
+
+// plBase_ / plTaken_ 定義在 程式碼.gs（createPlaylist 前面），歌單名稱不可重複（忽略 ☁️）
