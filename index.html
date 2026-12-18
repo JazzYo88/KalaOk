@@ -58,7 +58,8 @@
   #current-user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 6em; }
   .header-bar > div { display: flex; flex: 0 0 auto; flex-wrap: nowrap; align-items: center; }
   .header-bar button { white-space: nowrap; font-size: 15px; padding: 7px 13px; margin: 2px 3px; }
-  .header-bar > span button { font-size: 12px !important; padding: 4px 8px !important; margin-left: 8px !important; }
+  .rename-hint { font-size: 11px; color: rgba(255,255,255,0.4); margin-left: 8px; font-weight: normal; white-space: nowrap; overflow: hidden; text-overflow: clip; min-width: 0; flex: 0 1 auto; }
+  #current-user-name { flex: 0 0 auto; }
 
   .tabs-container { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.2); }
   .tab-btn { background: rgba(255,255,255,0.1); color: #FFF; border-radius: 10px; box-shadow: none; white-space: nowrap; }
@@ -193,8 +194,8 @@
     <div class="header-bar">
       <!-- ✨ 加入改名按鈕 ✨ -->
       <span style="font-size: 1.2em; display: flex; align-items: center;">
-        👤 <span id="current-user-name" style="color: #FFDF00; font-weight: bold; margin-left: 5px;"></span>
-        <button onclick="openRenameUserPrompt()" style="background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; color: white; padding: 4px 8px; margin-left: 10px; font-size: 0.7em;">✏️ 改名</button>
+        👤 <span id="current-user-name" onclick="nameTap()" title="點兩下改名" style="color: #FFDF00; font-weight: bold; margin-left: 5px; cursor: pointer; -webkit-user-select: none; user-select: none;"></span>
+        <span class="rename-hint">點兩下改名</span>
       </span>
       <div>
         <button onclick="changeFontSize(-2)">A-</button>
@@ -623,6 +624,14 @@
   function plBase(n) { return String(n || '').replace(/^[\s\u2601\uFE0F]+/, '').trim().toLowerCase(); }
   function plNameTaken(n, except) { return Object.keys(allPlaylists || {}).some(k => k !== except && plBase(k) === plBase(n)); }
   function plReload() { google.script.run.withSuccessHandler(updatePlaylistsData).getUserData(currentUser.id); }
+
+  // 👤 點兩下名字改名（自己判斷兩次點擊間隔，手機也能用）
+  let lastNameTap = 0;
+  function nameTap() {
+    const now = Date.now();
+    if (now - lastNameTap < 400) { lastNameTap = 0; openRenameUserPrompt(); }
+    else lastNameTap = now;
+  }
 
   function submitCustomPrompt() {
     const name = document.getElementById('custom-prompt-input').value;
