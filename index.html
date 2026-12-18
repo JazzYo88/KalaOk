@@ -151,6 +151,19 @@
   .list-item.sort-ghost { opacity: 0.35; background: rgba(255,223,0,0.25); }
   .list-item.sort-chosen { box-shadow: 0 0 0 2px #FFDF00; }
   .list-item.now-playing { background: rgba(255,223,0,0.12); border-left: 4px solid #FFDF00; }
+  /* 🎵 歌曲列：縮圖、☰ 固定寬度，歌名多留空間；垃圾桶縮小但跟著 A+ 縮放 */
+  .list-item { gap: 8px; padding: 8px; }
+  .list-item img { width: 88px; flex: 0 0 88px; }
+  .drag-handle { flex: 0 0 24px; font-size: 1.1em; }
+  .list-item h4 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  #playlist-sortable .list-item .btn-cancel { font-size: 0.7em; flex: 0 0 auto; width: 1.8em; height: 1.8em; border-radius: 0.45em; background: rgba(255,255,255,0.12) !important; }
+  /* 字放大時：歌名換到下一行、整行寬度顯示，不會被縮圖擠成一條 */
+  body.big-font .list-item { display: grid; grid-template-columns: auto auto 1fr auto; grid-template-areas: "h img . del" "t t t t"; row-gap: 6px; }
+  body.big-font .list-item > .drag-handle { grid-area: h; }
+  body.big-font .list-item > img { grid-area: img; }
+  body.big-font .list-item > .list-item-info { grid-area: t; }
+  body.big-font .list-item > button { grid-area: del; justify-self: end; }
+  body.big-font .list-item h4 { -webkit-line-clamp: 3; }
 
   /* 手機橫屏：強制全螢幕（打字中不套用：鍵盤打開讓畫面變矮時，避免搜尋框被藏起來） */
   @media screen and (max-height: 500px) and (orientation: landscape) {
@@ -343,7 +356,7 @@
     clearTimeout(fontSaveTimer); // 連按時只在停手 1 秒後存一次
     fontSaveTimer = setTimeout(() => google.script.run.updateFontSize(currentUser.id, currentFontSize), 1000);
   }
-  function applyFontSize() { document.body.style.fontSize = currentFontSize + 'px'; }
+  function applyFontSize() { document.body.style.fontSize = currentFontSize + 'px'; document.body.classList.toggle('big-font', currentFontSize >= 30); }
 
   function onYouTubeIframeAPIReady() {
     ytPlayer = new YT.Player('player', { height: '100%', width: '100%', playerVars: { 'playsinline': 1 }, events: { 'onStateChange': onPlayerStateChange } });
