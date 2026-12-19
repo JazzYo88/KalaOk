@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+  <script>var currentGroup = <?= groupName ?>; </script>
+  <?!= include('Stylesheet'); ?>
+</head>
+<body>
+  <!-- 登入頁面 -->
+  <div id="page-login" class="page active">
+    <div class="login-box">
+      <h1>✨ 魔法點唱機 ✨</h1>
+      <p style="color:#aaa; margin-bottom: 30px;">請點擊使用者進入</p>
+      <div id="user-list"><h2>載入中...</h2></div>
+      <button class="btn-add" style="margin-top: 30px; padding: 15px 30px; font-size: 1.1em;" onclick="openAddUserPrompt()">➕ 新增使用者</button>
+    </div>
+  </div>
+
+  <!-- 主頁面 -->
+  <div id="page-main" class="page">
+    <div class="header-bar">
+      <span style="font-size: 1.2em; display: flex; align-items: center;">
+        👤 <span id="current-user-name" onclick="nameTap()" title="點兩下改名" style="color: #FFDF00; font-weight: bold; margin-left: 5px; cursor: pointer; -webkit-user-select: none; user-select: none;"></span>
+        <span class="rename-hint">點兩下改名</span>
+      </span>
+      <div>
+        <button onclick="changeFontSize(-2)">A-</button>
+        <button onclick="changeFontSize(2)">A+</button>
+        <button class="btn-cancel" onclick="logout()">登出</button>
+      </div>
+    </div>
+
+    <!-- 純 CSS 主題切換；不修改原有 JavaScript -->
+    <div class="theme-switcher" role="group" aria-label="切換外觀主題">
+      <span class="theme-label">🎨 外觀</span>
+      <input type="radio" name="app-theme" id="theme-gold" checked>
+      <label class="theme-choice" for="theme-gold">🌙 暖金</label>
+      <input type="radio" name="app-theme" id="theme-blue">
+      <label class="theme-choice" for="theme-blue">🌊 深藍</label>
+      <input type="radio" name="app-theme" id="theme-cream">
+      <label class="theme-choice" for="theme-cream">☀️ 奶油</label>
+    </div>
+    <script>
+      // 🎨 記住上次選的外觀（每支手機各自記住）
+      (function () {
+        var KEY = 'jk_theme';
+        try { var v = localStorage.getItem(KEY); var r = v && document.getElementById('theme-' + v); if (r) r.checked = true; } catch (e) {}
+        document.querySelectorAll('input[name="app-theme"]').forEach(function (el) {
+          el.addEventListener('change', function () { try { localStorage.setItem(KEY, el.id.replace('theme-', '')); } catch (e) {} });
+        });
+      })();
+    </script>
+
+    <div class="main-layout">
+      <div id="sticky-player-wrapper">
+        <div id="player-container"><div id="player"></div></div>
+        <div id="drive-player" style="display:none;">
+          <div class="dp-icon">☁️🎵</div>
+          <div class="dp-title" id="drive-title">雲端音樂</div>
+          <div class="dp-sub" id="drive-sub"></div>
+          <audio id="drive-audio" controls preload="auto" playsinline></audio>
+          <div class="dp-ctrl"><button onclick="driveStep(-1)">⏮ 上一首</button><button onclick="driveStep(1)">下一首 ⏭</button></div>
+        </div>
+        <div id="lyrics-box" style="display:none;">
+          <div class="lyrics-toolbar">
+            <span id="lyrics-info">🎤 動態字幕</span>
+            <span class="lyrics-tools">
+              <button onclick="changeLyricsFont(-2)">字−</button>
+              <button onclick="changeLyricsFont(2)">字＋</button>
+              <button onclick="adjustLyricsOffset(-0.5)" title="歌詞太慢">◀ 0.5秒</button>
+              <button onclick="adjustLyricsOffset(0.5)" title="歌詞太快">0.5秒 ▶</button>
+              <button id="lyrics-pin-btn" onclick="toggleLyricsPin()" title="記住這首用這份歌詞">📌</button>
+              <button onclick="openLyricsSearchPrompt()" title="歌詞不對？用關鍵字搜尋">🔍</button>
+            </span>
+          </div>
+          <div id="lyrics-lines">
+            <div class="ly-line ly-prev"></div>
+            <div class="ly-line ly-cur"><span></span></div>
+            <div class="ly-line ly-next"></div>
+          </div>
+          <div id="lyrics-static" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="left-controls">
+        <div class="tools-area" style="text-align: center; margin-bottom: 20px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 15px;">
+          <span style="color:#FFDF00; font-weight: bold;">🌙 睡眠：</span>
+          <button onclick="setSleepTimer(30)">30分</button>
+          <button onclick="setSleepTimer(60)">1小時</button>
+          <button style="background: #222; color: #FFF; border: 1px solid #555;" onclick="immediateSleep()">立刻黑屏</button>
+          <button class="btn-cancel" onclick="cancelSleepTimer()">取消</button>
+          <div id="timer-status" style="color: #FFDF00; font-size: 0.9em; margin-top:5px; font-weight:bold;"></div>
+        </div>
+        <div class="search-area">
+          <input type="text" id="search-input" placeholder="輸入歌名，例如：鄧麗君、老歌...">
+          <button onclick="executeSearch()">搜尋</button>
+        </div>
+      </div>
+
+      <div class="right-lists">
+        <div id="search-results-box" class="list-container" style="display:none; border: 2px solid #4CAF50;">
+          <h3 class="section-title" style="border-bottom: 1px solid #4CAF50; padding-bottom: 10px;">🔍 搜尋結果
+            <button class="btn-cancel" style="float:right; padding:5px 15px; font-size:0.8em;" onclick="closeSearch()">關閉</button>
+          </h3>
+          <div id="search-list"></div>
+        </div>
+
+        <div class="list-container">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+            <h3 class="section-title" style="margin:0;">🎵 我的歌單</h3>
+            <button class="btn-add" onclick="createNewPlaylist()" style="font-size: 0.8em; padding: 5px 10px;">+ 新增歌單</button>
+          </div>
+          <div style="color:#888; font-size:0.65em; margin:4px 0;">長按歌單分頁可以左右拖曳調整順序</div>
+          <div id="playlist-tabs" class="tabs-container"></div>
+          <div id="pl-actions"></div>
+          <div id="list-play-ctrl">
+            <button id="loop-mode-btn" style="background: #4CAF50; color: white;" onclick="toggleLoopMode()">🔁 列表輪播</button>
+            <button id="lyrics-btn" style="background: #555; color: white;" onclick="toggleLyrics()">🎤 動態字幕：關</button>
+          </div>
+          <div id="playlist-list">載入中...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sleep-overlay" onclick="wakeUp()" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#000000; z-index:10000; justify-content:center; align-items:center; flex-direction:column; cursor:pointer;">
+    <h2 style="color: #222; font-size: 2.5em; margin-bottom: 0;">晚安 💤</h2>
+    <p id="sleep-text" style="color: #222; margin: 20px 0; font-size: 1.2em;">音樂播放中，輕觸螢幕任意處喚醒</p>
+  </div>
+
+  <div id="custom-prompt-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.8); z-index:10001; justify-content:center; align-items:center;">
+    <div style="background:#1B0B3B; padding:25px; border-radius:15px; border:2px solid #FFDF00; width:85%; max-width:350px; text-align:center;">
+      <h3 id="custom-prompt-title" style="color:#FFDF00; margin-top:0; margin-bottom:20px;">請輸入名稱</h3>
+      <input type="text" id="custom-prompt-input" style="width:100%; padding:15px; margin-bottom:20px; border-radius:10px; border:none; font-size:1.1em; box-sizing:border-box;">
+      <div style="display:flex; justify-content:space-between; gap: 10px;">
+        <button class="btn-cancel" style="flex:1; margin:0;" onclick="closeCustomPrompt()">取消</button>
+        <button class="btn-add" style="flex:1; margin:0;" onclick="submitCustomPrompt()">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <?!= include('JavaScript'); ?>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<style>
+  * { box-sizing: border-box; }
+
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; margin: 0; padding: 0; background: linear-gradient(135deg, #0B1021 0%, #1B0B3B 50%, #0B1B3D 100%); background-attachment: fixed; color: #FFFFFF; transition: font-size 0.3s ease; }
+  .page { display: none; padding: 15px; max-width: 1200px; margin: 0 auto; width: 100%; }
+  .page.active { display: block; animation: fadeIn 0.5s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  button { font-size: 1em; padding: 10px 18px; margin: 5px; border-radius: 25px; border: none; cursor: pointer; background: linear-gradient(to right, #FFDF00, #D4AF37); color: #333; font-weight: bold; box-shadow: 0 4px 15px rgba(255, 223, 0, 0.4); transition: transform 0.1s; }
+  button:active { transform: scale(0.95); }
+  button.btn-cancel { background: #555; color: white; box-shadow: none; }
+  button.btn-add { background: linear-gradient(to right, #4CAF50, #2E7D32); color: white; box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4); }
+
+  .tabs-container { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.2); }
+  .tab-btn { background: rgba(255,255,255,0.1); color: #FFF; border-radius: 10px; box-shadow: none; white-space: nowrap; }
+  .tab-btn.active { background: #FFDF00; color: #333; box-shadow: 0 0 10px rgba(255,223,0,0.5); }
+
+  .header-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 10px 15px; border-radius: 15px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.2); }
+  
+  .login-box { text-align: center; margin-top: 15vh; }
+  .user-btn { display: block; width: 100%; max-width: 400px; margin: 0 auto 20px auto; font-size: 1.2em; padding: 20px; border-radius: 20px; }
+
+  .search-area { display: flex; gap: 8px; align-items: center; margin-bottom: 15px; width: 100%; }
+  input[type="text"] { flex: 1 1 auto; min-width: 0; padding: 12px 15px; border-radius: 20px; border: 2px solid #FFDF00; font-size: 1em; background: rgba(0,0,0,0.5); color: white; outline: none; }
+  .search-area > button:last-child { flex: 0 0 auto; white-space: nowrap; padding: 12px 15px; } 
+
+  .list-container { background: rgba(0,0,0,0.4); border-radius: 15px; padding: 15px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); width: 100%; }
+  .list-item { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+  
+  /* ✨ 圖片與標題：解鎖限制，完整換行 ✨ */
+  .list-item img { width: 120px; border-radius: 8px; cursor: pointer; object-fit: cover; aspect-ratio: 16/9; flex: 0 0 120px; }
+  .list-item-info { flex: 1 1 auto; min-width: 0; cursor: pointer; }
+  .list-item h4 { margin: 0; font-size: 1em; line-height: 1.4; white-space: normal; word-break: break-word; }
+  
+  /* ✨ 極簡大方塊按鈕 ✨ */
+  .list-item .btn-add, .list-item .btn-cancel { flex: 0 0 55px; height: 55px; padding: 0; font-size: 1.5em; display: flex; justify-content: center; align-items: center; border-radius: 15px; margin: 0; }
+  .section-title { color: #FFDF00; margin-top: 0; font-size: 1.2em; }
+
+  /* =========================================
+     ✨ 新版網頁架構 (完美置頂魔法) ✨
+     ========================================= */
+  .main-layout { display: flex; flex-direction: column; gap: 15px; width: 100%; }
+  
+  /* 手機版：播放器保護殼，吸附頂部時加上深色背景，避免文字透過去 */
+  #sticky-player-wrapper {
+    position: sticky; top: 0; z-index: 1000;
+    margin: -15px -15px 0 -15px; /* 抵銷頁面留白，達到滿版 */
+    padding: 15px; 
+    background: rgba(11, 16, 33, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  #player-container { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+
+  /* 電腦/平板版：雙欄 CSS Grid 魔法 */
+  @media screen and (min-width: 850px) { 
+    .main-layout { display: grid; grid-template-columns: 55% 1fr; grid-template-rows: auto 1fr; align-items: start; gap: 20px; }
+    #sticky-player-wrapper { grid-column: 1; grid-row: 1; top: 15px; background: transparent; backdrop-filter: none; padding: 0; margin: 0; border-bottom: none; }
+    .left-controls { grid-column: 1; grid-row: 2; }
+    .right-lists { grid-column: 2; grid-row: 1 / span 2; }
+  }
+
+  /* 🎤 動態字幕 */
+  #lyrics-box { margin-top: 10px; background: rgba(0,0,0,0.55); border-radius: 12px; padding: 8px 10px 12px; border: 1px solid rgba(255,223,0,0.25); }
+  .lyrics-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; font-size: 13px; color: #aaa; }
+  #lyrics-info { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .lyrics-tools { display: flex; gap: 4px; flex-wrap: wrap; }
+  .lyrics-tools button { font-size: 13px; padding: 4px 9px; margin: 0; border-radius: 12px; background: rgba(255,255,255,0.15); color: #fff; box-shadow: none; }
+  #lyrics-lines { text-align: center; line-height: 1.35; margin-top: 6px; }
+  .ly-line { min-height: 1.35em; word-break: break-word; transition: opacity 0.3s; }
+  .ly-prev, .ly-next { color: rgba(255,255,255,0.45); font-size: 0.72em; }
+  .ly-cur { font-weight: bold; margin: 4px 0; }
+  .ly-cur span {
+    background: linear-gradient(to right, #FFDF00 var(--p, 0%), #FFFFFF var(--p, 0%));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: none;
+  }
+
+  /* 靜態歌詞 (自動捲動) */
+  #lyrics-static { max-height: 5.2em; overflow-y: auto; text-align: center; line-height: 1.45; margin-top: 6px; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); padding: 1.2em 0; }
+  #lyrics-static::-webkit-scrollbar { display: none; }
+  #lyrics-static .st-line { color: rgba(255,255,255,0.55); transition: color 0.4s; min-height: 0.6em; word-break: break-word; }
+  #lyrics-static .st-line.on { color: #FFDF00; font-weight: bold; }
+
+  /* 歌詞候選清單 */
+  #lyrics-pick-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10001; display: none; align-items: flex-start; justify-content: center; padding: 30px 12px; overflow-y: auto; }
+  #lyrics-pick-box { background: #1e1e2f; border: 1px solid rgba(255,223,0,0.4); border-radius: 14px; width: 100%; max-width: 520px; padding: 14px; font-size: 16px; }
+  #lyrics-pick-box h3 { margin: 0 0 10px; color: #FFDF00; font-size: 18px; }
+  .lp-item { padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.07); margin-bottom: 8px; cursor: pointer; }
+  .lp-item:active { background: rgba(255,223,0,0.25); }
+  .lp-title { font-weight: bold; color: #fff; }
+  .lp-meta { font-size: 13px; color: #aaa; margin-top: 3px; }
+  .lp-badge { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 8px; margin-right: 6px; }
+  .lp-badge.sync { background: #E91E63; color: #fff; }
+  .lp-badge.plain { background: #555; color: #ddd; }
+  .lyrics-tools button.pinned { background: #FFDF00; color: #000; }
+
+  /* 拖曳排序 */
+  .tab-btn.tab-chosen { box-shadow: 0 0 0 2px #FFDF00; transform: scale(1.06); }
+  .tabs-container .tab-btn { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .drag-handle { flex: 0 0 34px; height: 55px; display: flex; align-items: center; justify-content: center; font-size: 1.4em; color: rgba(255,255,255,0.5); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .list-item.sort-ghost { opacity: 0.35; background: rgba(255,223,0,0.25); }
+  .list-item.sort-chosen { box-shadow: 0 0 0 2px #FFDF00; }
+  #search-list .list-item.now-playing { box-shadow: 0 0 0 2px #FFDF00; background: rgba(255,223,0,0.15); border-left: none; }
+  #search-list .list-item.now-playing .list-item-info::before { content: '▶ 試播中'; display: block; font-size: 12px; font-weight: bold; color: #FFDF00; margin-bottom: 2px; }
+  .list-item.now-playing {background: rgba(255,223,0,0.12); border-left: 4px solid #FFDF00; }
+
+  /* 手機橫屏：強制全螢幕（打字中不套用：鍵盤打開讓畫面變矮時，避免搜尋框被藏起來） */
+  @media screen and (max-height: 500px) and (orientation: landscape) { 
+    body:not(.typing) #sticky-player-wrapper { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; padding: 0; margin: 0; z-index: 9999; }
+    body:not(.typing) #player-container { border-radius: 0; height: 100vh; }
+    body:not(.typing) .header-bar, body:not(.typing) .left-controls, body:not(.typing) .right-lists, body:not(.typing) #lyrics-box { display: none !important; } 
+  }
+
+  /* ⌨️ 打字時：播放器不固定在上方、字幕先收起，避免鍵盤打開後搜尋框被擋住 */
+  body.typing #sticky-player-wrapper { position: relative !important; }
+  @media screen and (max-width: 849px) { body.typing #lyrics-box { display: none !important; } }
+  body.typing #custom-prompt-overlay { align-items: flex-start !important; padding-top: 8vh; }
+  /* 🎵 歌單工具列與播放模式：固定大小、整齊排列 */
+  #pl-actions { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; margin: 4px 0 8px; font-size: 14px; }
+  #pl-actions:empty { display: none; }
+  #pl-actions button { font-size: 14px; padding: 8px 4px; margin: 0; border-radius: 10px; color: #fff; box-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pl-actions .pl-cloud { background: #7E57C2; }
+  #pl-actions .pl-rename { background: #2196F3; }
+  #pl-actions .pl-del { background: #555; }
+  #list-play-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 8px; font-size: 15px; }
+  #list-play-ctrl button { font-size: 15px; padding: 10px 4px; margin: 0; border-radius: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-hint { color: #888; font-size: 12px; margin: 2px 0 6px; }
+  /* 👤 上方使用者列：固定大小、不換行，不跟著 A+ 放大 */
+  .header-bar { font-size: 16px !important; gap: 8px; flex-wrap: nowrap; padding: 8px 12px; }
+  .header-bar > span { min-width: 0; flex: 1 1 auto; white-space: nowrap; }
+  #current-user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 6em; }
+  .header-bar > div { display: flex; flex: 0 0 auto; flex-wrap: nowrap; align-items: center; }
+  .header-bar button { white-space: nowrap; font-size: 15px; padding: 7px 13px; margin: 2px 3px; }
+  .rename-hint { font-size: 11px; color: rgba(255,255,255,0.4); margin-left: 8px; font-weight: normal; white-space: nowrap; overflow: hidden; text-overflow: clip; min-width: 0; flex: 0 1 auto; }
+  #current-user-name { flex: 0 0 auto; }
+  /* 🎵 歌曲列：縮圖、☰ 固定寬度，歌名多留空間；垃圾桶縮小但跟著 A+ 縮放 */
+  .list-item { gap: 8px; padding: 8px; }
+  .list-item img { width: 88px; flex: 0 0 88px; }
+  .drag-handle { flex: 0 0 24px; font-size: 1.1em; }
+  .list-item h4 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  #playlist-sortable .list-item .btn-cancel { font-size: 0.7em; flex: 0 0 auto; width: 1.8em; height: 1.8em; border-radius: 0.45em; background: rgba(255,255,255,0.12) !important; }
+  /* 字放大時：歌名換到下一行、整行寬度顯示，不會被縮圖擠成一條 */
+  body.big-font .list-item { display: grid; grid-template-columns: auto auto 1fr auto; grid-template-areas: "h img . del" "t t t t"; row-gap: 6px; }
+  body.big-font .list-item > .drag-handle { grid-area: h; }
+  body.big-font .list-item > img { grid-area: img; }
+  body.big-font .list-item > .list-item-info { grid-area: t; }
+  body.big-font .list-item > button { grid-area: del; justify-self: end; }
+  body.big-font .list-item h4 { -webkit-line-clamp: 3; }
+
+
+  /* =====================================================
+     三款可切換主題｜純 CSS，不依賴 JavaScript
+     ===================================================== */
+  :root {
+    --app-bg: #17130f;
+    --app-bg-soft: #211b14;
+    --panel: #282117;
+    --panel-raised: #33291d;
+    --panel-soft: rgba(255,255,255,.055);
+    --text-main: #f5efe4;
+    --text-muted: #b8aa96;
+    --accent: #e8bd62;
+    --accent-strong: #f4d58b;
+    --accent-contrast: #21180b;
+    --line: rgba(232,189,98,.22);
+    --playing-bg: rgba(232,189,98,.14);
+    --playing-line: #e8bd62;
+    --input-bg: #1d1914;
+    --shadow: 0 8px 24px rgba(0,0,0,.22);
+  }
+  body:has(#theme-blue:checked) {
+    --app-bg: #0d1724;
+    --app-bg-soft: #122336;
+    --panel: #17283a;
+    --panel-raised: #20364b;
+    --panel-soft: rgba(180,215,235,.07);
+    --text-main: #edf5fa;
+    --text-muted: #a9bdca;
+    --accent: #67c5c6;
+    --accent-strong: #a0e0dc;
+    --accent-contrast: #092126;
+    --line: rgba(103,197,198,.25);
+    --playing-bg: rgba(103,197,198,.15);
+    --playing-line: #67c5c6;
+    --input-bg: #101e2b;
+    --shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+  body:has(#theme-cream:checked) {
+    --app-bg: #eee7d9;
+    --app-bg-soft: #e6dccb;
+    --panel: #fffaf0;
+    --panel-raised: #f4ead8;
+    --panel-soft: rgba(90,68,40,.055);
+    --text-main: #392f25;
+    --text-muted: #786b5b;
+    --accent: #b78332;
+    --accent-strong: #d6a64f;
+    --accent-contrast: #fffaf0;
+    --line: rgba(146,105,45,.22);
+    --playing-bg: rgba(183,131,50,.13);
+    --playing-line: #b78332;
+    --input-bg: #fffdf8;
+    --shadow: 0 8px 22px rgba(76,56,29,.09);
+  }
+
+  body {
+    background: var(--app-bg);
+    color: var(--text-main);
+    background-image: radial-gradient(ellipse at top, var(--app-bg-soft), var(--app-bg) 72%);
+  }
+  .page { max-width: 1180px; padding: 12px; }
+  .login-box { color: var(--text-main); padding: 22px 16px; }
+  .login-box h1 { color: var(--accent-strong); letter-spacing: .03em; }
+  .header-bar {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    color: var(--text-main);
+  }
+  #current-user-name { color: var(--accent-strong) !important; }
+  .rename-hint { color: var(--text-muted); opacity: .72; }
+  .list-container {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 14px;
+  }
+  .section-title { color: var(--accent-strong); }
+  .tabs-container { border-bottom-color: var(--line); gap: 8px; }
+  .tab-btn { background: var(--panel-raised); color: var(--text-main); border: 1px solid var(--line); }
+  .tab-btn.active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); box-shadow: none; }
+  button {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border: 1px solid transparent;
+    box-shadow: none;
+    border-radius: 12px;
+    min-height: 40px;
+    font-weight: 700;
+  }
+  button:active { transform: scale(.98); }
+  button.btn-add { background: #397b58; color: #fff; box-shadow: none; }
+  button.btn-cancel { background: #59616a; color: #fff; box-shadow: none; }
+  input[type="text"] {
+    background: var(--input-bg);
+    color: var(--text-main);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    min-height: 46px;
+  }
+  input[type="text"]::placeholder { color: var(--text-muted); opacity: .8; }
+  .search-area { gap: 8px; }
+  .search-area > button:last-child { min-height: 46px; padding-inline: 18px; }
+  .tools-area {
+    background: var(--panel) !important;
+    border: 1px solid var(--line);
+    border-radius: 16px !important;
+    color: var(--text-main);
+    box-shadow: var(--shadow);
+  }
+  .tools-area > span, #timer-status { color: var(--accent-strong) !important; }
+  #timer-status { font-size: .9em !important; }
+  .list-item {
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 9px;
+    margin-bottom: 9px;
+  }
+  .list-item h4 { color: var(--text-main); }
+  .list-item.now-playing {
+    background: var(--playing-bg);
+    border-left: 4px solid var(--playing-line);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  #search-list .list-item.now-playing { background: var(--playing-bg); border-left: 0; }
+  #search-list .list-item.now-playing .list-item-info::before { color: var(--accent-strong); }
+  .drag-handle { color: var(--text-muted); }
+  #list-play-ctrl button { min-height: 42px; }
+  #pl-actions button { min-height: 40px; }
+  #pl-actions .pl-cloud { background: #7654a8; }
+  #pl-actions .pl-rename { background: #287db5; }
+  #pl-actions .pl-del { background: #62666b; }
+  #lyrics-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    color: var(--text-main);
+  }
+  .lyrics-toolbar { color: var(--text-muted); }
+  .lyrics-tools button { background: var(--panel-raised); color: var(--text-main); border: 1px solid var(--line); min-height: 36px; }
+  .ly-prev, .ly-next { color: var(--text-muted); }
+  .ly-cur span { background-image: linear-gradient(to right, var(--accent-strong) var(--p, 0%), var(--text-main) var(--p, 0%)); }
+  #lyrics-static .st-line { color: var(--text-muted); }
+  #lyrics-static .st-line.on { color: var(--accent-strong); }
+  #lyrics-pick-box { background: var(--panel); border-color: var(--line); color: var(--text-main); }
+  #lyrics-pick-box h3 { color: var(--accent-strong); }
+  .lp-item { background: var(--panel-soft); color: var(--text-main); }
+  .lp-title { color: var(--text-main); }
+  .lp-meta { color: var(--text-muted); }
+  #drive-player {
+    background: var(--panel-raised) !important;
+    border: 1px solid var(--line) !important;
+    box-shadow: var(--shadow) !important;
+    color: var(--text-main) !important;
+  }
+  #drive-player .dp-title { color: var(--accent-strong) !important; }
+  #drive-player .dp-sub { color: var(--text-muted) !important; }
+  #custom-prompt-overlay > div {
+    background: var(--panel) !important;
+    border: 1px solid var(--accent) !important;
+    color: var(--text-main);
+    box-shadow: var(--shadow);
+  }
+  #custom-prompt-title { color: var(--accent-strong) !important; }
+  #custom-prompt-input { background: var(--input-bg) !important; color: var(--text-main); border: 1px solid var(--line) !important; }
+  #sleep-overlay { background: #000 !important; }
+  .theme-switcher {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    margin: 0 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .theme-switcher .theme-label { flex: 0 0 auto; font-weight: 700; }
+  .theme-switcher .theme-choice {
+    flex: 1 1 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 38px;
+    padding: 5px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel-raised);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  .theme-switcher input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .theme-switcher input:checked + .theme-choice { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+  .theme-switcher input:focus-visible + .theme-choice { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+
+  /* A+ / A−：內容使用 em 縮放；三個工具列維持原本固定 px */
+  .list-item, .list-item-info, .list-item h4, #search-list, #playlist-list { font-size: 1em; }
+  #pl-actions, #pl-actions button, #list-play-ctrl, #list-play-ctrl button { font-size: 14px; }
+  .header-bar, .header-bar button { font-size: 16px; }
+  .header-bar button { font-size: 15px; }
+
+  @media screen and (max-width: 520px) {
+    .page { padding: 10px; }
+    #sticky-player-wrapper { margin: -10px -10px 0 -10px; padding: 10px; }
+    #player-container { border-radius: 12px; }
+    .list-container { padding: 12px; }
+    .theme-switcher { gap: 5px; padding: 7px; }
+    .theme-switcher .theme-label { font-size: 12px; }
+    .theme-switcher .theme-choice { font-size: 11px; min-height: 40px; }
+  }
+
+
+  /* 🔧 主題補強：跟著主題變色的細節 */
+  @media screen and (max-width: 849px) { #sticky-player-wrapper { background: var(--app-bg); border-bottom-color: var(--line); } }
+  #search-list .list-item.now-playing { box-shadow: 0 0 0 2px var(--playing-line); }
+  #playlist-sortable .list-item .btn-cancel { background: var(--panel-raised) !important; border: 1px solid var(--line); }
+  .list-item.sort-chosen, .tab-btn.tab-chosen { box-shadow: 0 0 0 2px var(--accent); }
+  .list-item.sort-ghost { background: var(--playing-bg); }
+  .pl-hint { color: var(--text-muted); }
+
+</style>

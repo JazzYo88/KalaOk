@@ -174,6 +174,237 @@
     body:not(.typing) #player-container { border-radius: 0; height: 100vh; }
     body:not(.typing) .header-bar, body:not(.typing) .left-controls, body:not(.typing) .right-lists, body:not(.typing) #lyrics-box { display: none !important; }
   }
+
+  /* =====================================================
+     三款可切換主題｜純 CSS，不依賴 JavaScript
+     ===================================================== */
+  :root {
+    --app-bg: #17130f;
+    --app-bg-soft: #211b14;
+    --panel: #282117;
+    --panel-raised: #33291d;
+    --panel-soft: rgba(255,255,255,.055);
+    --text-main: #f5efe4;
+    --text-muted: #b8aa96;
+    --accent: #e8bd62;
+    --accent-strong: #f4d58b;
+    --accent-contrast: #21180b;
+    --line: rgba(232,189,98,.22);
+    --playing-bg: rgba(232,189,98,.14);
+    --playing-line: #e8bd62;
+    --input-bg: #1d1914;
+    --shadow: 0 8px 24px rgba(0,0,0,.22);
+  }
+  body:has(#theme-blue:checked) {
+    --app-bg: #0d1724;
+    --app-bg-soft: #122336;
+    --panel: #17283a;
+    --panel-raised: #20364b;
+    --panel-soft: rgba(180,215,235,.07);
+    --text-main: #edf5fa;
+    --text-muted: #a9bdca;
+    --accent: #67c5c6;
+    --accent-strong: #a0e0dc;
+    --accent-contrast: #092126;
+    --line: rgba(103,197,198,.25);
+    --playing-bg: rgba(103,197,198,.15);
+    --playing-line: #67c5c6;
+    --input-bg: #101e2b;
+    --shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+  body:has(#theme-cream:checked) {
+    --app-bg: #eee7d9;
+    --app-bg-soft: #e6dccb;
+    --panel: #fffaf0;
+    --panel-raised: #f4ead8;
+    --panel-soft: rgba(90,68,40,.055);
+    --text-main: #392f25;
+    --text-muted: #786b5b;
+    --accent: #b78332;
+    --accent-strong: #d6a64f;
+    --accent-contrast: #fffaf0;
+    --line: rgba(146,105,45,.22);
+    --playing-bg: rgba(183,131,50,.13);
+    --playing-line: #b78332;
+    --input-bg: #fffdf8;
+    --shadow: 0 8px 22px rgba(76,56,29,.09);
+  }
+
+  body {
+    background: var(--app-bg);
+    color: var(--text-main);
+    background-image: radial-gradient(ellipse at top, var(--app-bg-soft), var(--app-bg) 72%);
+  }
+  .page { max-width: 1180px; padding: 12px; }
+  .login-box { color: var(--text-main); padding: 22px 16px; }
+  .login-box h1 { color: var(--accent-strong); letter-spacing: .03em; }
+  .header-bar {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    color: var(--text-main);
+  }
+  #current-user-name { color: var(--accent-strong) !important; }
+  .rename-hint { color: var(--text-muted); opacity: .72; }
+  .list-container {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 14px;
+  }
+  .section-title { color: var(--accent-strong); }
+  .tabs-container { border-bottom-color: var(--line); gap: 8px; }
+  .tab-btn { background: var(--panel-raised); color: var(--text-main); border: 1px solid var(--line); }
+  .tab-btn.active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); box-shadow: none; }
+  button {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border: 1px solid transparent;
+    box-shadow: none;
+    border-radius: 12px;
+    min-height: 40px;
+    font-weight: 700;
+  }
+  button:active { transform: scale(.98); }
+  button.btn-add { background: #397b58; color: #fff; box-shadow: none; }
+  button.btn-cancel { background: #59616a; color: #fff; box-shadow: none; }
+  input[type="text"] {
+    background: var(--input-bg);
+    color: var(--text-main);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    min-height: 46px;
+  }
+  input[type="text"]::placeholder { color: var(--text-muted); opacity: .8; }
+  .search-area { gap: 8px; }
+  .search-area > button:last-child { min-height: 46px; padding-inline: 18px; }
+  .tools-area {
+    background: var(--panel) !important;
+    border: 1px solid var(--line);
+    border-radius: 16px !important;
+    color: var(--text-main);
+    box-shadow: var(--shadow);
+  }
+  .tools-area > span, #timer-status { color: var(--accent-strong) !important; }
+  #timer-status { font-size: .9em !important; }
+  .list-item {
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 9px;
+    margin-bottom: 9px;
+  }
+  .list-item h4 { color: var(--text-main); }
+  .list-item.now-playing {
+    background: var(--playing-bg);
+    border-left: 4px solid var(--playing-line);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  #search-list .list-item.now-playing { background: var(--playing-bg); border-left: 0; }
+  #search-list .list-item.now-playing .list-item-info::before { color: var(--accent-strong); }
+  .drag-handle { color: var(--text-muted); }
+  #list-play-ctrl button { min-height: 42px; }
+  #pl-actions button { min-height: 40px; }
+  #pl-actions .pl-cloud { background: #7654a8; }
+  #pl-actions .pl-rename { background: #287db5; }
+  #pl-actions .pl-del { background: #62666b; }
+  #lyrics-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    color: var(--text-main);
+  }
+  .lyrics-toolbar { color: var(--text-muted); }
+  .lyrics-tools button { background: var(--panel-raised); color: var(--text-main); border: 1px solid var(--line); min-height: 36px; }
+  .ly-prev, .ly-next { color: var(--text-muted); }
+  .ly-cur span { background-image: linear-gradient(to right, var(--accent-strong) var(--p, 0%), var(--text-main) var(--p, 0%)); }
+  #lyrics-static .st-line { color: var(--text-muted); }
+  #lyrics-static .st-line.on { color: var(--accent-strong); }
+  #lyrics-pick-box { background: var(--panel); border-color: var(--line); color: var(--text-main); }
+  #lyrics-pick-box h3 { color: var(--accent-strong); }
+  .lp-item { background: var(--panel-soft); color: var(--text-main); }
+  .lp-title { color: var(--text-main); }
+  .lp-meta { color: var(--text-muted); }
+  #drive-player {
+    background: var(--panel-raised) !important;
+    border: 1px solid var(--line) !important;
+    box-shadow: var(--shadow) !important;
+    color: var(--text-main) !important;
+  }
+  #drive-player .dp-title { color: var(--accent-strong) !important; }
+  #drive-player .dp-sub { color: var(--text-muted) !important; }
+  #custom-prompt-overlay > div {
+    background: var(--panel) !important;
+    border: 1px solid var(--accent) !important;
+    color: var(--text-main);
+    box-shadow: var(--shadow);
+  }
+  #custom-prompt-title { color: var(--accent-strong) !important; }
+  #custom-prompt-input { background: var(--input-bg) !important; color: var(--text-main); border: 1px solid var(--line) !important; }
+  #sleep-overlay { background: #000 !important; }
+  .theme-switcher {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    margin: 0 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .theme-switcher .theme-label { flex: 0 0 auto; font-weight: 700; }
+  .theme-switcher .theme-choice {
+    flex: 1 1 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 38px;
+    padding: 5px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel-raised);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  .theme-switcher input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .theme-switcher input:checked + .theme-choice { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+  .theme-switcher input:focus-visible + .theme-choice { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+
+  /* A+ / A−：內容使用 em 縮放；三個工具列維持原本固定 px */
+  .list-item, .list-item-info, .list-item h4, #search-list, #playlist-list { font-size: 1em; }
+  #pl-actions, #pl-actions button, #list-play-ctrl, #list-play-ctrl button { font-size: 14px; }
+  .header-bar, .header-bar button { font-size: 16px; }
+  .header-bar button { font-size: 15px; }
+
+  @media screen and (max-width: 520px) {
+    .page { padding: 10px; }
+    #sticky-player-wrapper { margin: -10px -10px 0 -10px; padding: 10px; }
+    #player-container { border-radius: 12px; }
+    .list-container { padding: 12px; }
+    .theme-switcher { gap: 5px; padding: 7px; }
+    .theme-switcher .theme-label { font-size: 12px; }
+    .theme-switcher .theme-choice { font-size: 11px; min-height: 40px; }
+  }
+
+
+  /* 🔧 主題補強：跟著主題變色的細節 */
+  @media screen and (max-width: 849px) { #sticky-player-wrapper { background: var(--app-bg); border-bottom-color: var(--line); } }
+  #search-list .list-item.now-playing { box-shadow: 0 0 0 2px var(--playing-line); }
+  #playlist-sortable .list-item .btn-cancel { background: var(--panel-raised) !important; border: 1px solid var(--line); }
+  .list-item.sort-chosen, .tab-btn.tab-chosen { box-shadow: 0 0 0 2px var(--accent); }
+  .list-item.sort-ghost { background: var(--playing-bg); }
+  .pl-hint { color: var(--text-muted); }
+
 </style>
 </head>
 <body>
@@ -207,6 +438,27 @@
     </div>
 
     <!-- 響應式雙欄架構 -->
+    <!-- 純 CSS 主題切換；不修改原有 JavaScript -->
+    <div class="theme-switcher" role="group" aria-label="切換外觀主題">
+      <span class="theme-label">🎨 外觀</span>
+      <input type="radio" name="app-theme" id="theme-gold" checked>
+      <label class="theme-choice" for="theme-gold">🌙 暖金</label>
+      <input type="radio" name="app-theme" id="theme-blue">
+      <label class="theme-choice" for="theme-blue">🌊 深藍</label>
+      <input type="radio" name="app-theme" id="theme-cream">
+      <label class="theme-choice" for="theme-cream">☀️ 奶油</label>
+    </div>
+    <script>
+      // 🎨 記住上次選的外觀（每支手機各自記住）
+      (function () {
+        var KEY = 'jk_theme';
+        try { var v = localStorage.getItem(KEY); var r = v && document.getElementById('theme-' + v); if (r) r.checked = true; } catch (e) {}
+        document.querySelectorAll('input[name="app-theme"]').forEach(function (el) {
+          el.addEventListener('change', function () { try { localStorage.setItem(KEY, el.id.replace('theme-', '')); } catch (e) {} });
+        });
+      })();
+    </script>
+
     <div class="main-layout">
 
       <!-- 1. 播放器區塊 (絕對置頂) -->
